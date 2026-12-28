@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>CreditLens — Loan Risk Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="CreditLens home">
+        <span class="brand-mark">C</span>
+        <span>credit<span class="brand-light">lens</span></span>
+      </a>
+      <span class="top-note"><span class="status-dot"></span> MODEL API INTERFACE</span>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow">CREDIT RISK · DECISION SUPPORT</div>
+      <h1>Understand the risk.<br><span>Make informed decisions.</span></h1>
+      <p>Enter an applicant’s details to estimate their loan default probability using your trained machine learning model.</p>
+    </section>
+
+    <section class="workspace">
+      <form id="loanForm" class="form-card">
+        <div class="card-heading">
+          <div>
+            <div class="section-kicker">APPLICANT PROFILE</div>
+            <h2>Loan application</h2>
+          </div>
+          <span class="step-label">11 FIELDS</span>
+        </div>
+
+        <div class="form-section">
+          <h3>Personal & employment</h3>
+          <div class="fields">
+            <label>Age <input name="person_age" type="number" min="18" max="100" value="28" required></label>
+            <label>Annual income <div class="input-wrap"><span>$</span><input name="person_income" type="number" min="0" step="any" value="52000" required></div></label>
+            <label>Employment length (years) <input name="person_emp_length" type="number" min="0" max="60" step="1" value="3" required></label>
+            <label>Home ownership
+              <select name="person_home_ownership" required>
+                <option value="RENT">Rent</option><option value="MORTGAGE">Mortgage</option><option value="OWN">Own</option><option value="OTHER">Other</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Loan details</h3>
+          <div class="fields">
+            <label>Loan amount <div class="input-wrap"><span>$</span><input name="loan_amnt" type="number" min="1" step="any" value="10000" required></div></label>
+            <label>Interest rate (%) <div class="input-wrap"><input name="loan_int_rate" type="number" min="0" max="100" step="0.01" value="11.5" required><span>%</span></div></label>
+            <label>Loan purpose
+              <select name="loan_intent" required>
+                <option value="PERSONAL">Personal</option><option value="EDUCATION">Education</option><option value="MEDICAL">Medical</option><option value="VENTURE">Business venture</option><option value="HOMEIMPROVEMENT">Home improvement</option><option value="DEBTCONSOLIDATION">Debt consolidation</option>
+              </select>
+            </label>
+            <label>Loan grade
+              <select name="loan_grade" required>
+                <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option>
+              </select>
+            </label>
+            <label class="full">Loan amount / annual income <input name="loan_percent_income" type="number" min="0" max="10" step="0.01" value="0.19" required><small>Enter as a ratio, e.g. 0.19 means 19%.</small></label>
+          </div>
+        </div>
+
+        <div class="form-section last-section">
+          <h3>Credit history</h3>
+          <div class="fields">
+            <label>Previous default on file
+              <select name="cb_person_default_on_file" required><option value="N">No</option><option value="Y">Yes</option></select>
+            </label>
+            <label>Credit history length (years) <input name="cb_person_cred_hist_length" type="number" min="0" max="80" step="1" value="5" required></label>
+          </div>
+        </div>
+
+        <div id="formError" class="error-message" role="alert"></div>
+        <button id="submitButton" class="submit-button" type="submit">
+          <span class="button-label">Assess loan risk</span><span class="button-arrow">↗</span>
+        </button>
+        <p class="form-footnote">Use this estimate as decision support, not as the sole basis for lending decisions.</p>
+      </form>
+
+      <aside class="result-card" aria-live="polite">
+        <div class="result-top">
+          <div>
+            <div class="section-kicker">MODEL OUTPUT</div>
+            <h2>Risk assessment</h2>
+          </div>
+          <span class="result-icon">↗</span>
+        </div>
+        <div id="emptyState" class="empty-state">
+          <div class="pulse-orbit"><span>◎</span></div>
+          <h3>Awaiting applicant data</h3>
+          <p>Complete the application and run an assessment. Your model’s result will appear here.</p>
+        </div>
+        <div id="resultState" class="result-state hidden">
+          <div class="risk-line"><span id="riskBadge" class="risk-badge">HIGH RISK</span><span class="confidence-label">DEFAULT PROBABILITY</span></div>
+          <div class="probability"><span id="probabilityValue">—</span><small>%</small></div>
+          <div class="meter"><div id="meterFill" class="meter-fill"></div></div>
+          <div class="meter-labels"><span>0%</span><span>100%</span></div>
+          <div class="result-divider"></div>
+          <div class="metric-row"><span>Model prediction</span><strong id="predictionValue">—</strong></div>
+          <div class="metric-row"><span>Decision threshold</span><strong id="thresholdValue">—</strong></div>
+          <div class="result-note" id="resultNote"></div>
+          <button id="resetButton" class="reset-button" type="button">New assessment <span>↻</span></button>
+        </div>
+        <div id="loadingState" class="loading-state hidden">
+          <div class="loader"></div><h3>Analyzing application</h3><p>Connecting to your prediction model…</p>
+        </div>
+        <div id="errorState" class="error-state hidden">
+          <div class="error-symbol">!</div><h3>Could not complete assessment</h3><p id="apiError">Check the API connection and try again.</p>
+          <button id="retryButton" class="reset-button" type="button">Try again <span>↻</span></button>
+        </div>
+        <div class="result-disclaimer">Predictions are model estimates and may contain errors or bias. Review all applications using appropriate human oversight.</div>
+      </aside>
+    </section>
+    <footer><span>CreditLens <span class="footer-muted">· Loan risk interface</span></span><span>Connected to your FastAPI model</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
